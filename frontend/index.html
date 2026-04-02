@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#0066FF"/>
+  <meta name="description" content="IAMApp - Inclusive Communication & Assistance for users with disabilities"/>
+  <title>IAMApp – Inclusive Access</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <style>
+    /* ===== INLINE CRITICAL CSS ===== */
+    .reg-variant, .home-variant { display: none; }
+    .ocr-subsection { display: none; }
+    #sos-sent-content { display: none; }
+    #btn-enter-app { display: none; }
+    .bd-field { padding: 12px; border-radius: var(--radius-sm); border: 2px solid var(--border); margin-bottom: 8px; }
+    .bd-field.bd-active { border-color: var(--primary); background: rgba(0,102,255,0.05); }
+    .bd-input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 1rem; font-family: var(--font-body); }
+    .bm-input { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 1rem; font-family: var(--font-mono); margin-bottom: 6px; }
+    .bm-input.bm-active { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,102,255,0.15); }
+    .nav-section { display: none; }
+    .nav-section.active { display: block; }
+    .bus-section { display: none; }
+    .bus-section.active { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- Toast Container -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- Floating SOS Button (always accessible) -->
+<div id="sos-float" class="sos-float hidden">
+  <button id="sos-fab" class="btn btn-sos pulse" aria-label="Emergency SOS">
+    SOS
+  </button>
+</div>
+
+<!-- ================================================================== -->
+<!-- PAGE: ONBOARDING -->
+<!-- ================================================================== -->
+<div id="page-onboarding" class="page">
+  <div class="onboarding-hero">
+    <div style="font-size:3rem;margin-bottom:16px">♿</div>
+    <h1>Welcome to IAMApp</h1>
+    <p>Inclusive Communication & Assistance<br>for every ability level</p>
+  </div>
+  <div class="container">
+    <div style="display:flex;justify-content:center;margin:24px 0">
+      <div class="progress-dots">
+        <div class="dot onboarding-dot active" id="od-0"></div>
+        <div class="dot onboarding-dot" id="od-1"></div>
+        <div class="dot onboarding-dot" id="od-2"></div>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:0.85rem;color:var(--text-muted);margin-bottom:8px" id="step-label">Question 1 of 3</div>
+    <div class="question-zone">
+      <div class="question-text" id="onboarding-question">Can you see this screen?</div>
+      <div class="answer-zone">
+        <button class="btn answer-btn btn-yes" id="btn-yes" aria-label="Yes">✅ YES</button>
+        <button class="btn answer-btn btn-no" id="btn-no" aria-label="No">❌ NO</button>
+      </div>
+      <div class="gesture-zone" id="gesture-zone" role="button" tabindex="0" aria-label="Tap once for Yes, tap twice for No">
+        <span style="font-size:2rem">👆</span>
+        <span id="gesture-label" style="color:var(--text-muted);font-size:0.9rem">1 tap = YES &nbsp;|&nbsp; 2 taps = NO</span>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:0.8rem;color:var(--text-muted);padding-bottom:24px">
+      All three channels (voice, touch, gesture) are active simultaneously
+    </p>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- PAGE: REGISTER -->
+<!-- ================================================================== -->
+<div id="page-register" class="page">
+  <div class="navbar">
+    <div class="navbar-brand">IAM<span>App</span></div>
+    <span style="font-size:0.85rem;color:var(--text-muted)">Create Account</span>
+  </div>
+
+  <!-- BLIND: Voice-driven (shown via JS) -->
+  <div id="reg-BLIND" class="reg-variant container">
+    <div class="card" style="text-align:center;margin-bottom:20px;padding:32px">
+      <div style="font-size:3rem;margin-bottom:12px">🎤</div>
+      <h2 style="font-family:var(--font-display)">Voice Registration</h2>
+      <p style="color:var(--text-muted);margin-top:8px">I will guide you through each field. Speak your answer when prompted.</p>
+    </div>
+    <div id="blind-reg-status" class="card" style="padding:20px;text-align:center">
+      <div class="listening-indicator" style="justify-content:center;margin-bottom:12px">
+        <div class="listening-bar" style="height:8px"></div>
+        <div class="listening-bar" style="height:8px"></div>
+        <div class="listening-bar" style="height:8px"></div>
+        <div class="listening-bar" style="height:8px"></div>
+      </div>
+      <p id="blind-reg-prompt" style="color:var(--text-muted)">Initializing voice registration...</p>
+    </div>
+  </div>
+
+  <!-- DEAF / MUTE / DEAF_MUTE: Visual form -->
+  <div id="reg-DEAF" class="reg-variant container">
+    <h2 style="font-family:var(--font-display);font-size:1.6rem;margin-bottom:20px">Create Account</h2>
+    <form id="reg-form-DEAF">
+      <div class="form-group">
+        <label class="form-label" for="r-name">👤 Full Name</label>
+        <input class="form-input" id="r-name" name="name" type="text" placeholder="Enter your full name" autocomplete="name"/>
+        <span class="form-error"></span>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="r-email">📧 Email Address</label>
+        <input class="form-input" id="r-email" name="email" type="email" placeholder="Enter your email" autocomplete="email"/>
+        <span class="form-error"></span>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="r-pass">🔒 Password</label>
+        <input class="form-input" id="r-pass" name="password" type="password" placeholder="Min. 6 characters" autocomplete="new-password"/>
+        <span class="form-error"></span>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="r-ecname">👥 Emergency Contact Name</label>
+        <input class="form-input" id="r-ecname" name="emergencyContactName" type="text" placeholder="Contact person's name"/>
+        <span class="form-error"></span>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="r-ecnum">📱 Emergency Contact Phone</label>
+        <input class="form-input" id="r-ecnum" name="emergencyContactNumber" type="tel" placeholder="+91 98765 43210"/>
+        <span class="form-hint">This number will receive SOS alerts</span>
+        <span class="form-error"></span>
+      </div>
+      <button class="btn btn-primary btn-xl reg-submit" type="button">Create Account →</button>
+    </form>
+    <p style="text-align:center;margin-top:16px;font-size:0.9rem">
+      Already have an account? <a href="#" onclick="router.navigate('login')" style="color:var(--primary);font-weight:600">Sign In</a>
+    </p>
+  </div>
+
+  <!-- MUTE: same visual form + voice labels -->
+  <div id="reg-MUTE" class="reg-variant container">
+    <h2 style="font-family:var(--font-display);font-size:1.6rem;margin-bottom:20px">Create Account</h2>
+    <form id="reg-form-MUTE">
+      <div class="form-group"><label class="form-label">👤 Full Name</label><input class="form-input" name="name" type="text" placeholder="Enter your full name"/><span class="form-error"></span></div>
+      <div class="form-group"><label class="form-label">📧 Email</label><input class="form-input" name="email" type="email" placeholder="Enter your email"/><span class="form-error"></span></div>
+      <div class="form-group"><label class="form-label">🔒 Password</label><input class="form-input" name="password" type="password" placeholder="Min. 6 characters"/><span class="form-error"></span></div>
+      <div class="form-group"><label class="form-label">👥 Emergency Contact Name</label><input class="form-input" name="emergencyContactName" type="text" placeholder="Contact person's name"/><span class="form-error"></span></div>
+      <div class="form-group"><label class="form-label">📱 Emergency Contact Phone</label><input class="form-input" name="emergencyContactNumber" type="tel" placeholder="+91 98765 43210"/><span class="form-error"></span></div>
+      <button class="btn btn-primary btn-xl reg-submit" type="button">Create Account →</button>
+    </form>
+  </div>
+
+  <!-- DEAF_MUTE: same visual -->
+  <div id="reg-DEAF_MUTE" class="reg-variant container">
+    <h2 style="font-family:var(--font-display);font-size:1.6rem;margin-bottom:20px">Create Account</h2>
+    <form id="reg-form-DEAF_MUTE">
+      <div class="form-group"><label class="form-label">👤 Full Name</label><input class="form-input" name="name" type="text" placeholder="Enter your full name"/><span class="form-error"></span></div>
+      <div class="form-group"><label class="form-label">📧 Email</label><input class="form-input" name="email" type="email" placeholder="Your email address"/><span class="form-error"></span></div>
+      <div class="form-group"><label class="form-label">🔒 Password</label><input class="form-input" name="password" type="password" placeholder="Create a password"/><span class="form-error"></span></div>
+      <div class="form-group"><label class="form-label">👥 Emergency Contact Name</label><input class="form-input" name="emergencyContactName" type="text" placeholder="Contact's name"/><span class="form-error"></span></div>
+      <div class="form-group"><label class="form-label">📱 Emergency Contact Phone</label><input class="form-input" name="emergencyContactNumber" type="tel" placeholder="+91 98765 43210"/><span class="form-error"></span></div>
+      <button class="btn btn-primary btn-xl reg-submit" type="button">Create Account →</button>
+    </form>
+  </div>
+
+  <!-- BLIND_DEAF: Haptic + Keyboard only -->
+  <div id="reg-BLIND_DEAF" class="reg-variant container">
+    <div class="card" style="margin-bottom:16px;padding:20px;text-align:center">
+      <div style="font-size:2.5rem">📳</div>
+      <h2 style="font-family:var(--font-display);margin-top:8px">Registration</h2>
+      <p style="color:var(--text-muted);font-size:0.9rem">Vibration guides each field. Type, then long-press to confirm.</p>
+    </div>
+    <div id="bd-field-name" class="bd-field">
+      <label class="form-label">1. Full Name (1 pulse = Name)</label>
+      <input class="bd-input" name="name" type="text" placeholder="Type your name"/>
+    </div>
+    <div id="bd-field-email" class="bd-field">
+      <label class="form-label">2. Email (2 pulses = Email)</label>
+      <input class="bd-input" name="email" type="email" placeholder="Type your email"/>
+    </div>
+    <div id="bd-field-pass" class="bd-field">
+      <label class="form-label">3. Password (3 pulses = Password)</label>
+      <input class="bd-input" name="password" type="password" placeholder="Type password"/>
+    </div>
+    <div id="bd-field-ecname" class="bd-field">
+      <label class="form-label">4a. Emergency Contact Name (4 pulses)</label>
+      <input class="bd-input" name="emergencyContactName" type="text" placeholder="Contact name"/>
+    </div>
+    <div id="bd-field-ecnum" class="bd-field">
+      <label class="form-label">4b. Emergency Contact Phone</label>
+      <input class="bd-input" name="emergencyContactNumber" type="tel" placeholder="+91 98765 43210"/>
+    </div>
+    <p style="font-size:0.8rem;color:var(--text-muted);margin-top:8px;text-align:center">Long-press each field to confirm</p>
+  </div>
+
+  <!-- BLIND_MUTE: Audio keyboard -->
+  <div id="reg-BLIND_MUTE" class="reg-variant container">
+    <div class="card" style="margin-bottom:16px;padding:16px;text-align:center">
+      <div style="font-size:2rem">⌨️🔊</div>
+      <h2 style="font-family:var(--font-display);margin-top:8px">Audio Keyboard Registration</h2>
+      <p style="color:var(--text-muted);font-size:0.85rem">Each key speaks the character. Long-press Confirm to save each field.</p>
+    </div>
+    <label class="form-label" style="margin-bottom:4px">1. Name</label>
+    <input class="bm-input" name="name" type="text" placeholder="Name" readonly/>
+    <label class="form-label" style="margin-bottom:4px">2. Email</label>
+    <input class="bm-input" name="email" type="text" placeholder="Email" readonly/>
+    <label class="form-label" style="margin-bottom:4px">3. Password</label>
+    <input class="bm-input" name="password" type="password" placeholder="Password" readonly/>
+    <label class="form-label" style="margin-bottom:4px">4. Emergency Contact Name</label>
+    <input class="bm-input" name="emergencyContactName" type="text" placeholder="EC Name" readonly/>
+    <label class="form-label" style="margin-bottom:4px">5. Emergency Contact Phone</label>
+    <input class="bm-input" name="emergencyContactNumber" type="tel" placeholder="EC Phone" readonly/>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
+      <button id="bm-confirm-field" class="btn btn-primary" style="min-height:56px">✅ Confirm Field<br><small>(Long Press)</small></button>
+    </div>
+    <div id="audio-keyboard" class="audio-keyboard"></div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- PAGE: LOGIN -->
+<!-- ================================================================== -->
+<div id="page-login" class="page">
+  <div class="navbar">
+    <div class="navbar-brand">IAM<span>App</span></div>
+  </div>
+  <div class="container">
+    <div style="text-align:center;padding:32px 0 24px">
+      <div style="font-size:3rem;margin-bottom:12px">🔐</div>
+      <h1 style="font-family:var(--font-display);font-size:2rem">Welcome Back</h1>
+      <p style="color:var(--text-muted)">Sign in to continue</p>
+    </div>
+    <form id="login-form">
+      <div class="form-group">
+        <label class="form-label" for="login-email">📧 Email</label>
+        <input class="form-input" id="login-email" name="email" type="email" placeholder="Your email address" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="login-password">🔒 Password</label>
+        <input class="form-input" id="login-password" name="password" type="password" placeholder="Your password" autocomplete="current-password"/>
+      </div>
+      <button class="btn btn-primary btn-xl" type="submit" style="margin-top:8px">Sign In →</button>
+    </form>
+    <p style="text-align:center;margin-top:20px;font-size:0.9rem">
+      New user? <a href="#" onclick="router.navigate('onboarding')" style="color:var(--primary);font-weight:600">Create Account</a>
+    </p>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- PAGE: HOME -->
+<!-- ================================================================== -->
+<div id="page-home" class="page">
+  <div class="navbar">
+    <div class="navbar-brand">IAM<span>App</span></div>
+    <div class="navbar-actions">
+      <button class="btn btn-ghost btn-icon" onclick="router.navigate('settings')" aria-label="Settings">⚙️</button>
+    </div>
+  </div>
+
+  <!-- BLIND / BLIND_MUTE: Voice command home -->
+  <div id="home-BLIND" class="home-variant">
+    <div class="container">
+      <div class="home-header">
+        <div class="home-greeting">Hello, <span class="home-user-name">User</span> 👋</div>
+        <div class="home-badge"><span class="home-disability-badge"></span></div>
+      </div>
+      <div class="blind-home">
+        <div class="listening-indicator">
+          <div class="listening-bar"></div><div class="listening-bar"></div>
+          <div class="listening-bar"></div><div class="listening-bar"></div>
+        </div>
+        <p style="font-size:1.1rem;font-weight:600;color:var(--text-muted)">Listening for commands...</p>
+        <div class="voice-cmd-list" id="blind-home-tap" role="button" tabindex="0" aria-label="Tap to hear commands">
+          <div class="voice-cmd-item"><span class="voice-cmd-key">"navigation"</span><span>Indoor Navigation</span></div>
+          <div class="voice-cmd-item"><span class="voice-cmd-key">"bus"</span><span>Bus Tracking</span></div>
+          <div class="voice-cmd-item"><span class="voice-cmd-key">"scan"</span><span>Document Scanner</span></div>
+          <div class="voice-cmd-item"><span class="voice-cmd-key">"SOS"</span><span>Emergency Help</span></div>
+          <div class="voice-cmd-item"><span class="voice-cmd-key">"settings"</span><span>Settings</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLIND_MUTE: same as BLIND -->
+  <div id="home-BLIND_MUTE" class="home-variant">
+    <div class="container">
+      <div class="home-header">
+        <div class="home-greeting">Hello, <span class="home-user-name">User</span></div>
+        <div class="home-badge"><span class="home-disability-badge"></span></div>
+      </div>
+      <div class="blind-home">
+        <div class="listening-indicator">
+          <div class="listening-bar"></div><div class="listening-bar"></div>
+          <div class="listening-bar"></div><div class="listening-bar"></div>
+        </div>
+        <p style="font-size:1.1rem;color:var(--text-muted)">Voice prompts active. Tap for menu.</p>
+        <div class="card" style="width:100%">
+          <button class="btn btn-outline btn-full" style="margin-bottom:8px" onclick="router.navigate('indoor-nav')">🗺️ Indoor Navigation</button>
+          <button class="btn btn-outline btn-full" style="margin-bottom:8px" onclick="router.navigate('bus-nav')">🚌 Bus Navigation</button>
+          <button class="btn btn-outline btn-full" style="margin-bottom:8px" onclick="router.navigate('ocr')">📄 Scan Document</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLIND_DEAF: 4-quadrant gesture zones -->
+  <div id="home-BLIND_DEAF" class="home-variant">
+    <div style="padding:12px 20px;display:flex;align-items:center;gap:8px">
+      <span style="font-family:var(--font-display);font-size:1.3rem;font-weight:800;color:var(--primary)">IAM<span style="color:var(--accent)">App</span></span>
+      <span style="font-size:0.75rem;color:var(--text-muted);margin-left:auto">Long press any zone to activate</span>
+    </div>
+    <div class="gesture-home-zone">
+      <div class="gesture-quad" id="quad-nav" role="button" tabindex="0" aria-label="Indoor Navigation - long press to activate">
+        <span>🗺️</span>
+        <span style="font-size:0.75rem;color:var(--text-muted)">Navigation</span>
+      </div>
+      <div class="gesture-quad" id="quad-bus" role="button" tabindex="0" aria-label="Bus Navigation - long press to activate">
+        <span>🚌</span>
+        <span style="font-size:0.75rem;color:var(--text-muted)">Bus</span>
+      </div>
+      <div class="gesture-quad" id="quad-ocr" role="button" tabindex="0" aria-label="Document Scanner - long press to activate">
+        <span>📄</span>
+        <span style="font-size:0.75rem;color:var(--text-muted)">Scan</span>
+      </div>
+      <div class="gesture-quad" id="quad-sos" role="button" tabindex="0" aria-label="SOS Emergency - long press to activate" style="border-color:rgba(255,59,48,0.4);background:rgba(255,59,48,0.05)">
+        <span>🚨</span>
+        <span style="font-size:0.75rem;color:var(--accent)">SOS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEAF / MUTE / DEAF_MUTE: Visual grid -->
+  <div id="home-DEAF" class="home-variant">
+    <div class="home-header">
+      <div class="home-greeting">Hello, <span class="home-user-name">User</span> 👋</div>
+      <div class="home-badge"><span class="home-disability-badge"></span></div>
+    </div>
+    <div class="features-grid">
+      <div class="card card-feature card-hover" id="nav-btn-indoor">
+        <span class="icon">🗺️</span>
+        <h3>Indoor Nav</h3>
+        <p>QR scan & pathfinding</p>
+      </div>
+      <div class="card card-feature card-hover" id="nav-btn-bus">
+        <span class="icon">🚌</span>
+        <h3>Bus Tracking</h3>
+        <p>GPS stop alerts</p>
+      </div>
+      <div class="card card-feature card-hover" id="nav-btn-ocr">
+        <span class="icon">📄</span>
+        <h3>Scan Doc</h3>
+        <p>OCR & reader</p>
+      </div>
+      <div class="card card-feature card-hover" id="nav-btn-settings" style="border-color:var(--border)">
+        <span class="icon">⚙️</span>
+        <h3>Settings</h3>
+        <p>Profile & preferences</p>
+      </div>
+    </div>
+    <div style="padding:0 20px 80px">
+      <button class="btn btn-danger btn-xl" onclick="triggerSOSFlow('BUTTON')" style="min-height:64px">🚨 Emergency SOS</button>
+    </div>
+  </div>
+
+  <!-- MUTE: same visual + voice labels -->
+  <div id="home-MUTE" class="home-variant">
+    <div class="home-header">
+      <div class="home-greeting">Hello, <span class="home-user-name">User</span> 👋</div>
+      <div class="home-badge"><span class="home-disability-badge"></span></div>
+    </div>
+    <div class="features-grid">
+      <div class="card card-feature card-hover" onclick="router.navigate('indoor-nav')"><span class="icon">🗺️</span><h3>Indoor Nav</h3><p>QR scan & pathfinding</p></div>
+      <div class="card card-feature card-hover" onclick="router.navigate('bus-nav')"><span class="icon">🚌</span><h3>Bus Tracking</h3><p>GPS stop alerts</p></div>
+      <div class="card card-feature card-hover" onclick="router.navigate('ocr')"><span class="icon">📄</span><h3>Scan Doc</h3><p>OCR & reader</p></div>
+      <div class="card card-feature card-hover" onclick="router.navigate('settings')"><span class="icon">⚙️</span><h3>Settings</h3><p>Preferences</p></div>
+    </div>
+    <div style="padding:0 20px 80px"><button class="btn btn-danger btn-xl" onclick="triggerSOSFlow('BUTTON')">🚨 Emergency SOS</button></div>
+  </div>
+
+  <!-- DEAF_MUTE: same visual + vibration -->
+  <div id="home-DEAF_MUTE" class="home-variant">
+    <div class="home-header">
+      <div class="home-greeting">Hello, <span class="home-user-name">User</span> 👋</div>
+      <div class="home-badge"><span class="home-disability-badge"></span></div>
+    </div>
+    <div class="features-grid">
+      <div class="card card-feature card-hover" onclick="router.navigate('indoor-nav');AM.vibratePattern('TAP_FEEDBACK')"><span class="icon">🗺️</span><h3>Indoor Nav</h3></div>
+      <div class="card card-feature card-hover" onclick="router.navigate('bus-nav');AM.vibratePattern('TAP_FEEDBACK')"><span class="icon">🚌</span><h3>Bus Tracking</h3></div>
+      <div class="card card-feature card-hover" onclick="router.navigate('ocr');AM.vibratePattern('TAP_FEEDBACK')"><span class="icon">📄</span><h3>Scan Doc</h3></div>
+      <div class="card card-feature card-hover" onclick="router.navigate('settings');AM.vibratePattern('TAP_FEEDBACK')"><span class="icon">⚙️</span><h3>Settings</h3></div>
+    </div>
+    <div style="padding:0 20px 80px"><button class="btn btn-danger btn-xl" onclick="triggerSOSFlow('BUTTON');AM.vibratePattern('SOS_TRIGGERED')">🚨 Emergency SOS</button></div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- PAGE: INDOOR NAVIGATION -->
+<!-- ================================================================== -->
+<div id="page-indoor-nav" class="page">
+  <div class="navbar">
+    <button class="btn btn-ghost btn-icon" onclick="router.back()" aria-label="Back">←</button>
+    <div class="navbar-brand" style="font-size:1.1rem">🗺️ Indoor Nav</div>
+    <div style="width:48px"></div>
+  </div>
+  <div class="container-wide">
+    <!-- Home Section -->
+    <div id="nav-section-nav-home" class="nav-section active">
+      <div class="card" style="margin-bottom:16px;padding:20px;text-align:center">
+        <h2 style="font-family:var(--font-display)">Find Your Way Inside</h2>
+        <p style="color:var(--text-muted);margin-top:8px">Scan the building QR code or select a building</p>
+      </div>
+      <button class="btn btn-primary btn-xl" id="btn-scan-qr" style="margin-bottom:12px">📷 Scan Building QR Code</button>
+      <button class="btn btn-outline btn-xl" id="btn-demo-building" style="margin-bottom:20px">🏢 Use Demo Building</button>
+      <div id="buildings-list"></div>
+    </div>
+
+    <!-- QR Camera Section -->
+    <div id="nav-section-qr-camera" class="nav-section">
+      <div class="camera-view">
+        <video id="nav-camera-feed" autoplay playsinline muted></video>
+        <div class="camera-overlay">
+          <div class="scan-frame"></div>
+        </div>
+      </div>
+      <p id="qr-status" style="text-align:center;color:var(--text-muted);margin:12px 0">Initializing camera...</p>
+      <div id="manual-qr-input" style="display:none;margin-top:12px">
+        <div class="form-group">
+          <label class="form-label">Enter Building ID Manually</label>
+          <input class="form-input" id="manual-qr-value" placeholder="e.g. DEMO_BUILDING_01"/>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="submitManualQR()">Load Building</button>
+        <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="showNavSection('nav-home')">← Back</button>
+      </div>
+    </div>
+
+    <!-- Location Selector -->
+    <div id="nav-section-location-selector" class="nav-section">
+      <h3 style="font-family:var(--font-display);margin-bottom:12px">📍 Where are you now?</h3>
+      <div id="start-node-list"></div>
+      <button class="btn btn-ghost btn-full" onclick="showNavSection('nav-home')" style="margin-top:12px">← Cancel</button>
+    </div>
+
+    <!-- Destination Selector -->
+    <div id="nav-section-destination-selector" class="nav-section">
+      <h3 style="font-family:var(--font-display);margin-bottom:12px">🏁 Select Destination</h3>
+      <div id="dest-node-list"></div>
+    </div>
+
+    <!-- Navigation Guidance -->
+    <div id="nav-section-nav-guidance" class="nav-section">
+      <div style="padding:8px 0 12px;display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:0.85rem;color:var(--text-muted)" id="nav-step-num">Step 1 of ?</div>
+        <div style="font-size:0.85rem;color:var(--text-muted)" id="nav-distance"></div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="nav-progress" style="width:0%"></div></div>
+
+      <!-- Main direction card -->
+      <div class="card" style="text-align:center;padding:32px 20px;margin:16px 0">
+        <div class="direction-arrow" id="nav-direction-icon">⬆️</div>
+        <div style="font-family:var(--font-display);font-size:1.8rem;font-weight:800" id="nav-direction-label">Go Straight</div>
+        <div style="color:var(--text-muted);margin-top:8px" id="nav-location-label"></div>
+      </div>
+      <div class="card" style="margin-bottom:16px;padding:16px">
+        <p id="nav-instruction" style="font-size:1rem;line-height:1.6"></p>
+      </div>
+
+      <!-- Blueprint map (for visual users) -->
+      <div id="nav-map-section" style="margin-bottom:16px">
+        <canvas id="blueprint-canvas" class="blueprint-canvas" height="200"></canvas>
+      </div>
+
+      <!-- Controls -->
+      <div class="step-controls">
+        <button class="btn btn-outline" id="btn-prev-step" style="flex:1">← Prev</button>
+        <button class="btn btn-ghost btn-icon" id="btn-restart-nav">↺</button>
+        <button class="btn btn-primary" id="btn-next-step" style="flex:1">Next →</button>
+      </div>
+      <button class="btn btn-ghost btn-full" id="btn-end-nav" style="margin-top:8px;color:var(--accent)">End Navigation</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- PAGE: BUS NAVIGATION -->
+<!-- ================================================================== -->
+<div id="page-bus-nav" class="page">
+  <div class="navbar">
+    <button class="btn btn-ghost btn-icon" onclick="router.back()" aria-label="Back">←</button>
+    <div class="navbar-brand" style="font-size:1.1rem">🚌 Bus Nav</div>
+    <div style="width:48px"></div>
+  </div>
+  <div class="container">
+    <!-- Route Selection -->
+    <div id="bus-section-route-select" class="bus-section" style="display:block">
+      <div class="card" style="margin-bottom:16px;padding:20px;text-align:center">
+        <h2 style="font-family:var(--font-display)">Select Your Route</h2>
+        <p style="color:var(--text-muted);margin-top:8px">Choose a bus route to begin tracking</p>
+      </div>
+      <div id="route-list-container"></div>
+    </div>
+
+    <!-- Stop Selection -->
+    <div id="bus-section-stop-select" class="bus-section">
+      <div class="card" style="margin-bottom:16px;padding:16px">
+        <h3 style="font-family:var(--font-display)">Select Destination Stop</h3>
+      </div>
+      <div id="stop-list-container"></div>
+      <button class="btn btn-ghost btn-full" onclick="showBusSection('route-select')" style="margin-top:12px">← Back to Routes</button>
+    </div>
+
+    <!-- Boarding Confirmation -->
+    <div id="bus-section-boarding" class="bus-section">
+      <div class="card" style="text-align:center;padding:32px 20px;margin-bottom:16px">
+        <div style="font-size:3rem;margin-bottom:12px">🚌</div>
+        <h2 style="font-family:var(--font-display)" id="boarding-route-name">Route Name</h2>
+        <p style="color:var(--text-muted);margin-top:8px">Destination: <strong id="boarding-dest-name">Stop Name</strong></p>
+        <div class="status-chip active" style="margin-top:8px" id="boarding-stop-count"></div>
+      </div>
+      <div class="card" style="background:rgba(52,199,89,0.08);border-color:var(--accent-alt);margin-bottom:16px;padding:16px">
+        <p style="font-weight:600">⚠️ Press and hold "I Boarded" when you get on the bus</p>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-top:6px">Tracking will start automatically</p>
+      </div>
+      <button class="btn btn-success btn-xl" id="btn-boarded" style="min-height:80px;font-size:1.3rem">
+        🚌 I BOARDED<br><small style="font-size:0.75rem;opacity:0.8">(Long press to confirm)</small>
+      </button>
+    </div>
+
+    <!-- Tracking -->
+    <div id="bus-section-tracking" class="bus-section">
+      <div class="card" style="background:linear-gradient(135deg,var(--primary),#004FC4);color:#fff;padding:20px;margin-bottom:16px;border:none">
+        <div style="font-size:0.85rem;opacity:0.8">Tracking to destination</div>
+        <div style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;margin-top:4px" id="tracking-dest">—</div>
+        <div style="font-size:0.85rem;opacity:0.8;margin-top:4px" id="tracking-route">—</div>
+      </div>
+      <div class="card" style="margin-bottom:16px;padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:0.8rem;color:var(--text-muted)">NEAREST STOP</div>
+            <div style="font-weight:700;font-size:1.1rem" id="tracking-current-stop">Detecting...</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:0.8rem;color:var(--text-muted)" id="tracking-stops-remain">— stops</div>
+            <div style="font-size:0.8rem;color:var(--text-muted)" id="tracking-dist-dest">—</div>
+          </div>
+        </div>
+      </div>
+      <!-- Tap zone for BLIND users -->
+      <div id="bus-tap-zone" style="min-height:80px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px dashed var(--border);border-radius:var(--radius);margin-bottom:16px;color:var(--text-muted);font-size:0.9rem">
+        Tap for voice status update
+      </div>
+      <div id="journey-stops-list"></div>
+      <button class="btn btn-danger btn-full" id="btn-stop-journey" style="margin-top:16px">⏹ Stop Tracking</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- PAGE: OCR -->
+<!-- ================================================================== -->
+<div id="page-ocr" class="page">
+  <div class="navbar">
+    <button class="btn btn-ghost btn-icon" onclick="router.back()" aria-label="Back">←</button>
+    <div class="navbar-brand" style="font-size:1.1rem">📄 Document Scanner</div>
+    <div style="width:48px"></div>
+  </div>
+  <div class="container">
+    <!-- Source Selection -->
+    <div id="ocr-section-ocr-select" class="ocr-subsection" style="display:block">
+      <div id="ocr-select-zone">
+        <div class="card" style="text-align:center;padding:32px;margin-bottom:20px">
+          <div style="font-size:3rem;margin-bottom:12px">🔍</div>
+          <h2 style="font-family:var(--font-display)">Scan or Upload</h2>
+          <p style="color:var(--text-muted);margin-top:8px">Point camera at a document or upload an image</p>
+        </div>
+        <button class="btn btn-primary btn-xl" id="ocr-btn-scan" style="margin-bottom:12px">📷 Scan with Camera<br><small style="font-weight:400;opacity:0.8">1 tap (gesture)</small></button>
+        <button class="btn btn-outline btn-xl" id="ocr-btn-upload">📁 Upload File<br><small style="font-weight:400">2 taps (gesture)</small></button>
+        <input id="ocr-file-input" type="file" accept="image/*,.pdf" style="display:none"/>
+        <div style="margin-top:20px;padding:16px;background:rgba(0,102,255,0.05);border-radius:var(--radius);border:1px solid rgba(0,102,255,0.2)">
+          <p style="font-size:0.85rem;color:var(--text-muted)">Demo uses a sample invoice. Real OCR works with camera in production builds.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Camera View -->
+    <div id="ocr-section-ocr-camera" class="ocr-subsection">
+      <div class="camera-view" style="margin-bottom:16px">
+        <video id="ocr-video" autoplay playsinline muted></video>
+        <div class="camera-overlay"><div class="scan-frame"></div></div>
+      </div>
+      <button class="btn btn-primary btn-xl" id="ocr-capture-btn" style="margin-bottom:8px">📷 Capture Document</button>
+      <button class="btn btn-ghost btn-full" onclick="showOCRSection('ocr-select');stopOCRCamera()">← Back</button>
+    </div>
+
+    <!-- OCR Result -->
+    <div id="ocr-section-ocr-result" class="ocr-subsection">
+      <!-- BLIND result section -->
+      <div id="ocr-blind-section" style="display:none">
+        <div class="card" style="text-align:center;margin-bottom:16px;padding:20px">
+          <div style="font-size:2rem;margin-bottom:8px">🔊</div>
+          <h3 style="font-family:var(--font-display)">Reading Document Aloud</h3>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:16px">
+          <button id="ocr-pause-btn" class="btn btn-outline" style="flex:1">⏸ Pause</button>
+          <button id="ocr-repeat-btn" class="btn btn-outline" style="flex:1">↺ Repeat</button>
+        </div>
+        <div style="padding:12px;text-align:center;color:var(--text-muted);font-size:0.85rem">Swipe up to skip • Swipe down to repeat</div>
+      </div>
+
+      <!-- BLIND_DEAF result section -->
+      <div id="ocr-bd-section" style="display:none">
+        <div class="card" style="text-align:center;margin-bottom:16px;padding:20px">
+          <div style="font-size:2rem;margin-bottom:8px">📳</div>
+          <h3 style="font-family:var(--font-display)">Key Information</h3>
+          <p style="color:var(--text-muted);font-size:0.85rem;margin-top:6px">Tap for next keyword • Double tap to repeat</p>
+        </div>
+        <div id="bd-keywords" class="blind-deaf-keywords"></div>
+        <div id="bd-tap-zone" style="min-height:100px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--border);border-radius:var(--radius);margin-top:16px;cursor:pointer;color:var(--text-muted)">
+          Tap to advance to next keyword
+        </div>
+      </div>
+
+      <!-- Visual result section -->
+      <div id="ocr-visual-section" style="display:none">
+        <div id="ocr-keywords-container" style="margin-bottom:16px"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h3 style="font-family:var(--font-display)">Extracted Text</h3>
+          <button id="ocr-copy-btn" class="btn btn-ghost" style="font-size:0.85rem">📋 Copy</button>
+        </div>
+        <div id="ocr-text-output" class="ocr-text-block"></div>
+      </div>
+
+      <button class="btn btn-outline btn-full" style="margin-top:16px" onclick="showOCRSection('ocr-select')">← Scan Another</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- PAGE: SOS -->
+<!-- ================================================================== -->
+<div id="page-sos" class="page">
+  <div id="sos-page-content" class="sos-page">
+    <!-- Countdown state -->
+    <div id="sos-countdown">
+      <div style="font-size:3rem;margin-bottom:8px">🚨</div>
+      <h1 style="font-family:var(--font-display);font-size:2.5rem">SOS ALERT</h1>
+      <p style="opacity:0.85;font-size:1.1rem;margin-top:8px">Sending emergency alert...</p>
+      <div class="countdown-circle" id="sos-countdown-num">5</div>
+      <button class="btn" id="sos-cancel-btn" style="background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.5);color:#fff;min-height:56px;padding:12px 32px;font-size:1.1rem;border-radius:var(--radius)">
+        ✕ Cancel (Triple tap)
+      </button>
+      <p style="margin-top:16px;font-size:0.85rem;opacity:0.7">BLIND_DEAF: Triple tap to cancel</p>
+    </div>
+
+    <!-- Sent state -->
+    <div id="sos-sent-content" style="flex-direction:column;align-items:center;gap:16px">
+      <div style="font-size:4rem">✅</div>
+      <h1 style="font-family:var(--font-display);font-size:2.2rem">SOS Sent!</h1>
+      <p style="font-size:1.1rem;opacity:0.9">Alert sent to <strong id="sos-contact-name">—</strong></p>
+      <p style="opacity:0.8">Help is on the way. Stay calm.</p>
+      <a id="sos-maps-link" href="#" target="_blank" class="btn" style="background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.5);color:#fff;display:none">
+        📍 Share Location Link
+      </a>
+      <button class="btn" onclick="appState.sosActive=false;router.navigate('home')" style="background:rgba(255,255,255,0.15);border:2px solid rgba(255,255,255,0.4);color:#fff;margin-top:16px">
+        Return to Home
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- PAGE: TRAINING -->
+<!-- ================================================================== -->
+<div id="page-training" class="page">
+  <div class="navbar">
+    <div class="navbar-brand">IAM<span>App</span></div>
+    <span style="font-size:0.85rem;color:var(--text-muted)">Training</span>
+  </div>
+  <div class="container">
+    <div class="card" style="margin-bottom:20px;padding:24px">
+      <h2 style="font-family:var(--font-display);margin-bottom:8px">📚 Training Mode</h2>
+      <p style="color:var(--text-muted);font-size:0.9rem">Complete all modules to unlock the app</p>
+      <div class="progress-bar-wrap" style="margin-top:12px">
+        <div class="progress-bar" id="training-progress-bar" style="width:0%"></div>
+      </div>
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-top:6px" id="training-progress-text">0 of 0 complete</div>
+    </div>
+
+    <div id="training-modules-list"></div>
+
+    <button id="btn-enter-app" class="btn btn-success btn-xl" style="margin-top:20px">
+      🎉 Enter IAMApp
+    </button>
+    <button id="btn-skip-training" class="btn btn-ghost btn-full" style="margin-top:8px;color:var(--text-muted);font-size:0.85rem">
+      Skip Training (Demo)
+    </button>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- PAGE: SETTINGS -->
+<!-- ================================================================== -->
+<div id="page-settings" class="page">
+  <div class="navbar">
+    <button class="btn btn-ghost btn-icon" onclick="router.back()">←</button>
+    <div class="navbar-brand" style="font-size:1.1rem">⚙️ Settings</div>
+    <div style="width:48px"></div>
+  </div>
+  <div class="container">
+    <div class="card" style="margin-bottom:16px;padding:20px;display:flex;gap:16px;align-items:center">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.5rem;flex-shrink:0">👤</div>
+      <div>
+        <div style="font-weight:700;font-size:1.1rem" id="settings-user-name">—</div>
+        <div style="font-size:0.85rem;color:var(--text-muted)" id="settings-email">—</div>
+        <div class="status-chip active" style="margin-top:4px" id="settings-disability-type">—</div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Emergency Contact</div>
+      <div class="form-group"><label class="form-label">Contact Name</label><input class="form-input" id="settings-ec-name" type="text" placeholder="Emergency contact name"/></div>
+      <div class="form-group"><label class="form-label">Contact Phone</label><input class="form-input" id="settings-ec-num" type="tel" placeholder="+91 98765 43210"/></div>
+      <button class="btn btn-primary btn-full" id="btn-save-settings">Save Changes</button>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">App Actions</div>
+      <div class="settings-row">
+        <div><div style="font-weight:600">Training Mode</div><div style="font-size:0.85rem;color:var(--text-muted)">Revisit tutorials</div></div>
+        <button class="btn btn-outline" id="btn-redo-training">Open</button>
+      </div>
+      <div class="settings-row">
+        <div><div style="font-weight:600">Test SOS</div><div style="font-size:0.85rem;color:var(--text-muted)">Practice SOS flow</div></div>
+        <button class="btn btn-danger" id="btn-test-sos">Test</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <button class="btn btn-ghost btn-full" id="btn-logout" style="color:var(--accent);border:1px solid var(--accent);margin-top:8px">Sign Out</button>
+    </div>
+    <div style="text-align:center;font-size:0.75rem;color:var(--text-muted);padding:20px 0">IAMApp v1.0.0 • Built for every ability</div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- SCRIPTS -->
+<!-- ================================================================== -->
+<script src="/js/accessibility-manager.js"></script>
+<script src="/js/api-client.js"></script>
+<script src="/js/router.js"></script>
+<script src="/js/onboarding.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/home.js"></script>
+<script src="/js/indoor-nav.js"></script>
+<script src="/js/bus-nav.js"></script>
+<script src="/js/features.js"></script>
+
+<script>
+// ===== APP BOOTSTRAP =====
+document.addEventListener('DOMContentLoaded', async () => {
+  // Update progress dots class references
+  document.querySelectorAll('.onboarding-dot').forEach((dot, i) => {
+    dot.id = `od-${i}`;
+  });
+
+  // Check for existing session
+  const hasToken = api.isAuthenticated();
+  const hasDisability = AM.loadFromStorage();
+  const isOnboarded = localStorage.getItem('iamapp_onboarded') === 'true';
+
+  if (hasToken) {
+    try {
+      const res = await api.getMe();
+      if (res.success) {
+        AM.setDisabilityType(res.data.user.disabilityType);
+        if (!res.data.user.trainingCompleted) router.navigate('training');
+        else router.navigate('home');
+        return;
+      }
+    } catch(e) {
+      api.logout();
+    }
+  }
+
+  if (isOnboarded && hasDisability) {
+    router.navigate('login');
+  } else {
+    router.navigate('onboarding');
+  }
+});
+
+// Fix onboarding dots
+document.querySelectorAll('.onboarding-dot').forEach((dot, i) => dot.classList.add('od'));
+</script>
+</body>
+</html>
